@@ -108,6 +108,7 @@
     }
     $("hello").textContent = "Welcome, " + (current.first || current.name);
     $("whoEmail").textContent = current.email;
+    renderAll(q.allApps);
     if (q.delegate) { renderDelegate(q, me); return; }
     $("introText").textContent = "Everything that needs your letter, soonest first. Tick each one once it's sent and it moves out of the way.";
 
@@ -176,6 +177,49 @@
     }
     $("groups").innerHTML = gh;
   }
+
+  /* ---------- "All applications" tab (writers allowed to see everything, e.g. Yoto) ---- */
+
+  let allApps = null, wtab = "mine";
+  function showTab(t) {
+    wtab = t;
+    document.querySelectorAll("[data-wtab]").forEach((b) => b.classList.toggle("current", b.dataset.wtab === t));
+    $("mineView").hidden = t !== "mine"; $("allView").hidden = t !== "all";
+    $("introText").hidden = t !== "mine";
+  }
+  function renderAll(list) {
+    allApps = list || null;
+    $("wtabs").hidden = !allApps;
+    if (!allApps) { showTab("mine"); return; }
+    $("allCount").textContent = "(" + allApps.length + ")";
+    const needs = allApps.filter((a) => a.mine).length, sent = allApps.filter((a) => a.sent).length;
+    $("allSummary").textContent = allApps.length + " applications so far · " + needs + " use your letter" + (needs ? " (" + sent + " sent)" : "") +
+      " · " + (allApps.length - needs) + " don't";
+    drawAll();
+    showTab(wtab);
+  }
+  function drawAll() {
+    if (!allApps) return;
+    const q = $("allSearch").value.trim().toLowerCase(), sort = $("allSort").value;
+    let rows = allApps.filter((a) => !q || [a.institution, a.title, a.location].join(" ").toLowerCase().includes(q));
+    const cmp = {
+      applied: (a, b) => (b.appliedOn || "").localeCompare(a.appliedOn || "") || a.institution.localeCompare(b.institution),
+      deadline: (a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999") || a.institution.localeCompare(b.institution),
+      name: (a, b) => a.institution.localeCompare(b.institution),
+    }[sort];
+    rows.sort(cmp);
+    $("allList").innerHTML = rows.length ? rows.map((a) => {
+      const tag = !a.mine ? '<span class="yl none">' + (a.letters ? "Other writers" : "No letters") + "</span>"
+        : a.sent ? '<span class="yl sent">Your letter · sent</span>' : '<span class="yl pending">Your letter · to send</span>';
+      const facts = [a.location, a.letters ? a.letters + " letter" + (a.letters > 1 ? "s" : "") + " requested" : "No letters requested"].filter(Boolean).map(esc).join(" · ");
+      return '<li><div class="allrow"><div class="applied">Applied<b>' + (a.appliedOn ? esc(fmtDay(a.appliedOn)) : "—") + "</b></div>" +
+        '<div class="what"><p class="inst">' + esc(a.institution) + '</p><p class="ttl">' + esc(a.title) + '</p><div class="meta">' + facts + "</div></div>" +
+        '<div class="right">' + tag + '<span class="d">' + (a.deadline ? "Deadline " + esc(fmtDay(a.deadline, true)) : "No deadline listed") + "</span></div></div></li>";
+    }).join("") : '<li class="empty">No applications match.</li>';
+  }
+  document.addEventListener("click", (e) => { const t = e.target.closest("[data-wtab]"); if (t) showTab(t.dataset.wtab); });
+  $("allSearch").addEventListener("input", drawAll);
+  $("allSort").addEventListener("change", drawAll);
 
   /* ---------- assistant view (submits letters for several writers) ---- */
 

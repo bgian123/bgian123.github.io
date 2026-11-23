@@ -99,12 +99,20 @@
         Object.keys(s.platforms).forEach((k) => { if (ids.includes(k.split("|")[0])) platforms[k] = s.platforms[k].at; });
         return { writer: me, delegate: true, handled, apps, done, platforms, settings: { me: s.settings.me, myEmail: s.settings.myEmail } };
       }
+      const seesAll = String(s.settings.allAppsFor || "yotov").split(",").map((x) => x.trim()).includes(writerId);
       const writer = s.writers.find((w) => w.id === writerId);
       const apps = s.apps.filter((a) => (a.writers || []).includes(writerId));
       const done = {}, platforms = {};
       apps.forEach((a) => { const p = s.progress[a.id + "|" + writerId]; if (p) done[a.id] = p.at; });
       Object.keys(s.platforms).forEach((k) => { const [w, m] = k.split("|"); if (w === writerId) platforms[m] = s.platforms[k].at; });
-      return { writer, apps, done, platforms, settings: { me: s.settings.me, myEmail: s.settings.myEmail } };
+      const out = { writer, apps, done, platforms, settings: { me: s.settings.me, myEmail: s.settings.myEmail } };
+      if (seesAll) out.allApps = s.apps.map((a) => {
+        const mine = (a.writers || []).includes(writerId), once = (METHODS[a.method] || {}).kind === "once";
+        return { id: a.id, institution: a.institution, title: a.title, location: a.location, section: a.section, deadline: a.deadline,
+          appliedOn: a.appliedOn, letters: a.letters, method: a.method, mine,
+          sent: mine && !!(s.progress[a.id + "|" + writerId] || (once && s.platforms[writerId + "|" + a.method])) };
+      });
+      return out;
     },
     async setDone(appId, w, val, forId) {
       const s = readState(); const k = appId + "|" + (forId || wid(w));

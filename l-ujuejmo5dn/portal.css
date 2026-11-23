@@ -231,3 +231,20 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
 
 /* priority / full-consideration date earlier than the JOE deadline */
 .prio { font-family: var(--sans); font-size: 0.7rem; font-weight: 700; color: var(--warn); margin-top: 0.25rem; white-space: nowrap; }
+
+/* writer page tabs: My letters | All applications */
+.wtabs { display: flex; gap: 1.4rem; border-bottom: 1px solid var(--rule); margin: 1.2rem 0 0; font-family: var(--sans); font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.wtabs button { font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 0 0.45rem; margin-bottom: -1px; color: var(--ink); cursor: pointer; }
+.wtabs button:hover { color: var(--accent); }
+.wtabs button.current { color: var(--accent); border-bottom-color: var(--accent); }
+.wtabs .count { font-size: 0.72rem; color: var(--muted); letter-spacing: 0; }
+.allrow { display: grid; grid-template-columns: 5.4rem 1fr 11.5rem; gap: 1rem; align-items: start; padding: 0.75rem 0; }
+.allrow .applied { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
+.allrow .applied b { display: block; font-size: 0.88rem; color: var(--ink); font-weight: 600; }
+.yl { font-family: var(--sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; display: inline-block; white-space: nowrap; }
+.yl.sent { background: var(--ok-soft); color: var(--ok); }
+.yl.pending { background: var(--gold); color: var(--accent); }
+.yl.none { background: #f3f3ef; color: var(--muted); font-weight: 600; }
+.allrow .right { text-align: right; }
+.allrow .right .d { display: block; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+@media (max-width: 640px) { .allrow { grid-template-columns: 4.4rem 1fr; } .allrow .right { grid-column: 2; text-align: left; } }

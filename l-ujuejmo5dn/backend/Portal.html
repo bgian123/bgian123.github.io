@@ -242,6 +242,23 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
 /* priority / full-consideration date earlier than the JOE deadline */
 .prio { font-family: var(--sans); font-size: 0.7rem; font-weight: 700; color: var(--warn); margin-top: 0.25rem; white-space: nowrap; }
 
+/* writer page tabs: My letters | All applications */
+.wtabs { display: flex; gap: 1.4rem; border-bottom: 1px solid var(--rule); margin: 1.2rem 0 0; font-family: var(--sans); font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.wtabs button { font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 0 0.45rem; margin-bottom: -1px; color: var(--ink); cursor: pointer; }
+.wtabs button:hover { color: var(--accent); }
+.wtabs button.current { color: var(--accent); border-bottom-color: var(--accent); }
+.wtabs .count { font-size: 0.72rem; color: var(--muted); letter-spacing: 0; }
+.allrow { display: grid; grid-template-columns: 5.4rem 1fr 11.5rem; gap: 1rem; align-items: start; padding: 0.75rem 0; }
+.allrow .applied { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
+.allrow .applied b { display: block; font-size: 0.88rem; color: var(--ink); font-weight: 600; }
+.yl { font-family: var(--sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; display: inline-block; white-space: nowrap; }
+.yl.sent { background: var(--ok-soft); color: var(--ok); }
+.yl.pending { background: var(--gold); color: var(--accent); }
+.yl.none { background: #f3f3ef; color: var(--muted); font-weight: 600; }
+.allrow .right { text-align: right; }
+.allrow .right .d { display: block; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+@media (max-width: 640px) { .allrow { grid-template-columns: 4.4rem 1fr; } .allrow .right { grid-column: 2; text-align: left; } }
+
 </style>
 </head>
 <body>
@@ -276,6 +293,12 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
       </div>
       <p class="muted" id="introText" style="margin:0.4rem 0 0">Everything that needs your letter, soonest first. Tick each one once it's sent and it moves out of the way.</p>
 
+      <nav class="wtabs" id="wtabs" hidden>
+        <button type="button" data-wtab="mine" class="current">My letters</button>
+        <button type="button" data-wtab="all">All applications <span class="count" id="allCount"></span></button>
+      </nav>
+
+      <div id="mineView">
       <div class="stats" id="stats"></div>
 
       <div id="platforms"></div>
@@ -284,6 +307,20 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
       <ul class="queue" id="todo"></ul>
 
       <div id="groups"></div>
+      </div>
+
+      <div id="allView" hidden>
+        <p class="muted small sans" id="allSummary" style="margin:1rem 0 0.6rem"></p>
+        <div class="toolbar">
+          <input type="search" id="allSearch" placeholder="Search employer, position or place" aria-label="Search applications">
+          <select id="allSort" aria-label="Sort">
+            <option value="applied">Newest applications first</option>
+            <option value="deadline">By deadline</option>
+            <option value="name">By employer</option>
+          </select>
+        </div>
+        <ul class="queue" id="allList"></ul>
+      </div>
     </section>
 
   </main>
@@ -396,12 +433,20 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
         Object.keys(s.platforms).forEach((k) => { if (ids.includes(k.split("|")[0])) platforms[k] = s.platforms[k].at; });
         return { writer: me, delegate: true, handled, apps, done, platforms, settings: { me: s.settings.me, myEmail: s.settings.myEmail } };
       }
+      const seesAll = String(s.settings.allAppsFor || "yotov").split(",").map((x) => x.trim()).includes(writerId);
       const writer = s.writers.find((w) => w.id === writerId);
       const apps = s.apps.filter((a) => (a.writers || []).includes(writerId));
       const done = {}, platforms = {};
       apps.forEach((a) => { const p = s.progress[a.id + "|" + writerId]; if (p) done[a.id] = p.at; });
       Object.keys(s.platforms).forEach((k) => { const [w, m] = k.split("|"); if (w === writerId) platforms[m] = s.platforms[k].at; });
-      return { writer, apps, done, platforms, settings: { me: s.settings.me, myEmail: s.settings.myEmail } };
+      const out = { writer, apps, done, platforms, settings: { me: s.settings.me, myEmail: s.settings.myEmail } };
+      if (seesAll) out.allApps = s.apps.map((a) => {
+        const mine = (a.writers || []).includes(writerId), once = (METHODS[a.method] || {}).kind === "once";
+        return { id: a.id, institution: a.institution, title: a.title, location: a.location, section: a.section, deadline: a.deadline,
+          appliedOn: a.appliedOn, letters: a.letters, method: a.method, mine,
+          sent: mine && !!(s.progress[a.id + "|" + writerId] || (once && s.platforms[writerId + "|" + a.method])) };
+      });
+      return out;
     },
     async setDone(appId, w, val, forId) {
       const s = readState(); const k = appId + "|" + (forId || wid(w));
@@ -1000,6 +1045,7 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
     }
     $("hello").textContent = "Welcome, " + (current.first || current.name);
     $("whoEmail").textContent = current.email;
+    renderAll(q.allApps);
     if (q.delegate) { renderDelegate(q, me); return; }
     $("introText").textContent = "Everything that needs your letter, soonest first. Tick each one once it's sent and it moves out of the way.";
 
@@ -1068,6 +1114,49 @@ table.writers input, table.writers select { font-size: 0.88rem; padding: 0.35rem
     }
     $("groups").innerHTML = gh;
   }
+
+  /* ---------- "All applications" tab (writers allowed to see everything, e.g. Yoto) ---- */
+
+  let allApps = null, wtab = "mine";
+  function showTab(t) {
+    wtab = t;
+    document.querySelectorAll("[data-wtab]").forEach((b) => b.classList.toggle("current", b.dataset.wtab === t));
+    $("mineView").hidden = t !== "mine"; $("allView").hidden = t !== "all";
+    $("introText").hidden = t !== "mine";
+  }
+  function renderAll(list) {
+    allApps = list || null;
+    $("wtabs").hidden = !allApps;
+    if (!allApps) { showTab("mine"); return; }
+    $("allCount").textContent = "(" + allApps.length + ")";
+    const needs = allApps.filter((a) => a.mine).length, sent = allApps.filter((a) => a.sent).length;
+    $("allSummary").textContent = allApps.length + " applications so far · " + needs + " use your letter" + (needs ? " (" + sent + " sent)" : "") +
+      " · " + (allApps.length - needs) + " don't";
+    drawAll();
+    showTab(wtab);
+  }
+  function drawAll() {
+    if (!allApps) return;
+    const q = $("allSearch").value.trim().toLowerCase(), sort = $("allSort").value;
+    let rows = allApps.filter((a) => !q || [a.institution, a.title, a.location].join(" ").toLowerCase().includes(q));
+    const cmp = {
+      applied: (a, b) => (b.appliedOn || "").localeCompare(a.appliedOn || "") || a.institution.localeCompare(b.institution),
+      deadline: (a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999") || a.institution.localeCompare(b.institution),
+      name: (a, b) => a.institution.localeCompare(b.institution),
+    }[sort];
+    rows.sort(cmp);
+    $("allList").innerHTML = rows.length ? rows.map((a) => {
+      const tag = !a.mine ? '<span class="yl none">' + (a.letters ? "Other writers" : "No letters") + "</span>"
+        : a.sent ? '<span class="yl sent">Your letter · sent</span>' : '<span class="yl pending">Your letter · to send</span>';
+      const facts = [a.location, a.letters ? a.letters + " letter" + (a.letters > 1 ? "s" : "") + " requested" : "No letters requested"].filter(Boolean).map(esc).join(" · ");
+      return '<li><div class="allrow"><div class="applied">Applied<b>' + (a.appliedOn ? esc(fmtDay(a.appliedOn)) : "—") + "</b></div>" +
+        '<div class="what"><p class="inst">' + esc(a.institution) + '</p><p class="ttl">' + esc(a.title) + '</p><div class="meta">' + facts + "</div></div>" +
+        '<div class="right">' + tag + '<span class="d">' + (a.deadline ? "Deadline " + esc(fmtDay(a.deadline, true)) : "No deadline listed") + "</span></div></div></li>";
+    }).join("") : '<li class="empty">No applications match.</li>';
+  }
+  document.addEventListener("click", (e) => { const t = e.target.closest("[data-wtab]"); if (t) showTab(t.dataset.wtab); });
+  $("allSearch").addEventListener("input", drawAll);
+  $("allSort").addEventListener("change", drawAll);
 
   /* ---------- assistant view (submits letters for several writers) ---- */
 

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>Letters — Blaize Giangiulio</title>
-<link rel="stylesheet" href="portal.css?v=20261103b">
+<link rel="stylesheet" href="portal.css?v=20261123">
 </head>
 <body>
 <div class="testbanner" id="testbanner" hidden>Test mode — everything is saved in this browser only.</div>
@@ -40,6 +40,12 @@
       </div>
       <p class="muted" id="introText" style="margin:0.4rem 0 0">Everything that needs your letter, soonest first. Tick each one once it's sent and it moves out of the way.</p>
 
+      <nav class="wtabs" id="wtabs" hidden>
+        <button type="button" data-wtab="mine" class="current">My letters</button>
+        <button type="button" data-wtab="all">All applications <span class="count" id="allCount"></span></button>
+      </nav>
+
+      <div id="mineView">
       <div class="stats" id="stats"></div>
 
       <div id="platforms"></div>
@@ -48,6 +54,20 @@
       <ul class="queue" id="todo"></ul>
 
       <div id="groups"></div>
+      </div>
+
+      <div id="allView" hidden>
+        <p class="muted small sans" id="allSummary" style="margin:1rem 0 0.6rem"></p>
+        <div class="toolbar">
+          <input type="search" id="allSearch" placeholder="Search employer, position or place" aria-label="Search applications">
+          <select id="allSort" aria-label="Sort">
+            <option value="applied">Newest applications first</option>
+            <option value="deadline">By deadline</option>
+            <option value="name">By employer</option>
+          </select>
+        </div>
+        <ul class="queue" id="allList"></ul>
+      </div>
     </section>
 
   </main>
@@ -57,8 +77,8 @@
   </footer>
 </div>
 
-<script src="config.js?v=20261103b"></script>
-<script src="common.js?v=20261103b"></script>
-<script src="writer.js?v=20261103b"></script>
+<script src="config.js?v=20261123"></script>
+<script src="common.js?v=20261123"></script>
+<script src="writer.js?v=20261123"></script>
 </body>
 </html>

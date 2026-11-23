@@ -130,8 +130,10 @@ function handle_(req) {
         const done = {}, platforms = {};
         apps.forEach(function (x) { const p = st.progress[x.id + "|" + w.id]; if (p) done[x.id] = p.at; });
         Object.keys(st.platforms).forEach(function (k) { const p = k.split("|"); if (p[0] === w.id) platforms[p[1]] = st.platforms[k].at; });
-        return { writer: publicWriter_(w), apps: apps, done: done, platforms: platforms,
+        const out = { writer: publicWriter_(w), apps: apps, done: done, platforms: platforms,
           settings: { me: st.settings.me, myEmail: st.settings.myEmail } };
+        if (seesAll_(st, w)) out.allApps = overview_(st, w);
+        return out;
       }
       case "setDone": {
         const t = actingFor_(st, req);
@@ -309,6 +311,24 @@ function writerByEmail_(st, email) {
   return st.writers.filter(function (w) { return norm_(w.email) === e; })[0] || null;
 }
 function publicWriter_(w) { return { id: w.id, name: w.name, first: w.first, email: w.email, role: w.role, versions: w.versions || "" }; }
+
+// Writers allowed to see every application (Settings key allAppsFor, comma list; default: Yoto).
+function seesAll_(st, w) {
+  const list = String(st.settings.allAppsFor || "yotov").split(",").map(function (x) { return x.trim(); });
+  return list.indexOf(w.id) >= 0;
+}
+
+// A short summary of every application, for the "All applications" tab (no notes or instructions).
+function overview_(st, w) {
+  return st.apps.map(function (a) {
+    const mine = a.writers.indexOf(w.id) >= 0;
+    const once = ONCE_METHODS.indexOf(a.method) >= 0;
+    const sent = mine && (st.progress[a.id + "|" + w.id] || (once && st.platforms[w.id + "|" + a.method]));
+    return { id: a.id, institution: a.institution, title: a.title, location: a.location, section: a.section,
+      deadline: a.deadline, appliedOn: a.appliedOn, letters: a.letters, method: a.method,
+      mine: mine, sent: !!sent };
+  });
+}
 
 // The writer a request acts for: yourself, or (for an assistant) someone whose letters you submit.
 function actingFor_(st, req) {
