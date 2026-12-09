@@ -7,8 +7,8 @@
 :root {
   --ink: #1c1c1c;
   --muted: #5a5a5a;
-  --accent: #07294D;      /* Drexel navy */
-  --gold: #FFC600;        /* Drexel gold */
+  --accent: #071E48;      /* Bates White navy */
+  --gold: #00B451;        /* Bates White green (variable name kept for history) */
   --rule: #c9c9c4;
   --paper: #ffffff;
   --serif: Charter, "Bitstream Charter", Cambria, Georgia, serif;
@@ -60,11 +60,11 @@ header.masthead { text-align: center; margin-bottom: 2.25rem; }
 /* double hairline rule, journal-masthead style */
 .masthead .rule {
   border: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--gold);
   margin: 0 0 3px;
 }
 .masthead .rule.thin {
-  border-top: 2px solid var(--gold);
+  border-top: 2px solid var(--accent);
   margin: 0 0 1.1rem;
 }
 
@@ -273,7 +273,7 @@ ul.plain li { margin: 0 0 0.25rem; }
 /* --- Teaching page -------------------------------------------- */
 .awards {
   border-left: 4px solid var(--gold);
-  background: #FBF8EC;
+  background: #EAF7EF;
   padding: 0.85rem 1.1rem 0.6rem;
   margin: 0.5rem 0 0.5rem;
 }
@@ -333,6 +333,6 @@ ul.courses.awards-list li { grid-template-columns: 1fr auto; }
 
 @media (max-width: 560px) { ul.courses.awards-list li { grid-template-columns: 1fr auto; } ul.courses.awards-list .term { grid-column: auto; text-align: right; } }
 
-/* --- Text selection in Drexel gold ------------------------------ */
-::selection { background: rgba(255, 198, 0, 0.55); color: var(--ink); }
-::-moz-selection { background: rgba(255, 198, 0, 0.55); color: var(--ink); }
+/* --- Text selection in Bates White green ------------------------------ */
+::selection { background: rgba(0, 180, 81, 0.40); color: var(--ink); }
+::-moz-selection { background: rgba(0, 180, 81, 0.40); color: var(--ink); }

@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 from matplotlib.lines import Line2D
 
-NAVY, INK, MUTED, RULE = "#07294D", "#1c1c1c", "#5a5a5a", "#d9d9d4"
+NAVY, INK, MUTED, RULE = "#071E48", "#1c1c1c", "#5a5a5a", "#d9d9d4"
 DEPT, COLL, GOLD = "#7A8089", "#B3B8BF", "#FFC600"
 SERIF, SANS = "Caladea", "FreeSans"
 
@@ -56,7 +56,7 @@ def draw(e, out):
     ys = [y - (0.45 if i > 0 else 0) for i, y in enumerate(ys)]  # gap below overall row
     lo, hi = e["xlim"]
     # overall-row band
-    ax.axhspan(ys[0] - 0.42, ys[0] + 0.42, color="#F6F3E6", zorder=0, lw=0)
+    ax.axhspan(ys[0] - 0.42, ys[0] + 0.42, color="#E6F5EC", zorder=0, lw=0)
     for x in [t / 10 for t in range(int(lo * 10), int(hi * 10) + 1, 2 if e["scale"] == 5 else 1)]:
         ax.axvline(x, color=RULE, lw=0.6, zorder=1)
     for (label, c, d, col), y in zip(rows, ys):
